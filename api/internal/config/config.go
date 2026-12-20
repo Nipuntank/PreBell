@@ -32,6 +32,25 @@ type Config struct {
 	SMTPUser   string
 	SMTPPass   string
 	MailpitURL string // MAILPIT_URL, default http://127.0.0.1:54324
+
+	// ConfigAdmins (CONFIG_ADMIN_EMAILS, comma-separated, lower-cased): who may change server-wide
+	// integration choices on the Configuration page (today: the active AI provider). Empty = any
+	// signed-in user (single-owner installs).
+	ConfigAdmins []string
+}
+
+// CanConfigure reports whether email may change server-wide integration settings.
+func (c *Config) CanConfigure(email string) bool {
+	if len(c.ConfigAdmins) == 0 {
+		return true
+	}
+	email = strings.ToLower(strings.TrimSpace(email))
+	for _, a := range c.ConfigAdmins {
+		if a == email {
+			return true
+		}
+	}
+	return false
 }
 
 // IsLocal reports a developer machine (http://localhost; Mailpit; non-Secure Lax cookie).
@@ -69,6 +88,7 @@ func Load() (*Config, error) {
 		SMTPUser:     os.Getenv("SMTP_USER"),
 		SMTPPass:     os.Getenv("SMTP_PASS"),
 		MailpitURL:   getenv("MAILPIT_URL", "http://127.0.0.1:54324"),
+		ConfigAdmins: splitCSV(strings.ToLower(os.Getenv("CONFIG_ADMIN_EMAILS"))),
 	}
 	for k, v := range map[string]string{"DATABASE_URL": c.DatabaseURL, "CRON_SECRET": c.CronSecret,
 		"SECRET_KEY": c.SecretKey, "JWE_KEY": c.JWEKey} {

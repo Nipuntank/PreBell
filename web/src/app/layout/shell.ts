@@ -75,6 +75,8 @@ import { BrandLogo } from '../shared/brand-logo';
               </div>
               <a routerLink="/settings" (click)="menu.set(false); open.set(false)" role="menuitem"
                  class="nav-item flex items-center gap-3 px-3 py-2 text-text hover:bg-surface-hover"><i class="pi pi-cog text-text-muted"></i>Settings</a>
+              <a routerLink="/configuration" (click)="menu.set(false); open.set(false)" role="menuitem"
+                 class="nav-item flex items-center gap-3 px-3 py-2 text-text hover:bg-surface-hover"><i class="pi pi-sliders-v text-text-muted"></i>Configuration</a>
               <button type="button" (click)="signOut()" role="menuitem"
                       class="nav-item w-full flex items-center gap-3 px-3 py-2 border-t border-divider text-loss hover:bg-loss-soft"><i class="pi pi-sign-out"></i>Sign out</button>
             </div>

@@ -25,13 +25,24 @@ start_tunnel() {
     sleep 2
   done
   if [ -z "$URL" ]; then say "tunnel did not start"; return 1; fi
-  sleep 5
+  # Telegram caches a failed DNS lookup for a long time, so don't hand it the URL until the new
+  # hostname resolves publicly and the tunnel answers.
+  HOST="${URL#https://}"
+  for _ in $(seq 1 30); do
+    [ -n "$(dig +short "$HOST" @1.1.1.1 2>/dev/null)" ] && \
+      [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$URL/healthz")" = "200" ] && break
+    sleep 3
+  done
+  sleep 15
   sed -i '' "s|^PUBLIC_API_URL=.*|PUBLIC_API_URL=$URL|" "$ROOT/api/.env"
-  if (cd "$ROOT/api" && go run ./cmd/telegram-setup >/dev/null 2>&1); then say "tunnel up, webhook set: $URL"
-  else say "tunnel up but webhook setup failed: $URL"; fi
+  for _ in 1 2 3; do
+    if (cd "$ROOT/api" && go run ./cmd/telegram-setup >/dev/null 2>&1); then say "tunnel up, webhook set: $URL"; return 0; fi
+    sleep 20
+  done
+  say "tunnel up but webhook setup failed: $URL"; return 1
 }
 
-start_tunnel
+for _ in 1 2 3; do start_tunnel && break; say "retrying with a fresh tunnel"; done
 FAILS=0
 while true; do
   sleep 60

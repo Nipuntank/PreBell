@@ -62,8 +62,8 @@ func reportDate(t time.Time) time.Time {
 	return t.AddDate(0, 0, -int(t.Weekday()))
 }
 
-// summarizer, when set (wireSummary in jobs.go, with an AI key), returns a short paragraph
-// summarising the week's sections. Nil = skipped (no ANTHROPIC key needed for the weekly report).
+// summarizer, when set (wireSummary in jobs.go), returns a short paragraph summarising the week's
+// sections; it errors without an AI key. Nil = skipped (no AI key needed for the weekly report).
 var summarizer func(ctx context.Context, user uuid.UUID, secs []store.Section) (string, error)
 
 // addSummary prepends the AI paragraph when a summarizer is configured; failures are ignored.

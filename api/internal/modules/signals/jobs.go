@@ -17,7 +17,7 @@ import (
 //   - signal_explain: AI 3-line explanation for today's signals of starred/held stocks (fast model),
 //     20:45 and 21:30 on trading days in case the Python job finishes late. Skips cleanly without an AI key.
 func Jobs(d *modules.Deps) []cron.Job {
-	ag := agent.Setup(d.Pool, d.Cfg.Location)
+	agent.Setup(d.Pool, d.Cfg.Location)
 	return []cron.Job{{
 		Name: "signal_explain",
 		Due: cron.OnTradingDays(d.Cal, func(ctx context.Context, now time.Time) (bool, error) {
@@ -27,7 +27,8 @@ func Jobs(d *modules.Deps) []cron.Job {
 		}),
 		Timeout: 4 * time.Minute,
 		Run: func(ctx context.Context) (int, any, error) {
-			n, err := ag.ExplainSignals(ctx, 200)
+			// per run, not at startup: the AI provider may be switched at runtime (Configuration page)
+			n, err := agent.Setup(d.Pool, d.Cfg.Location).ExplainSignals(ctx, 200)
 			if errors.Is(err, llm.ErrNotConfigured) {
 				return 0, map[string]string{"skipped": "AI not configured"}, nil
 			}

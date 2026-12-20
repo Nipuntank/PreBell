@@ -6,6 +6,7 @@ import { ANALYSIS_ROUTES } from './features/analysis/analysis.routes';
 import { AUDIT_ROUTES } from './features/audit/audit.routes';
 import { AUTH_ROUTES } from './features/auth/auth.routes';
 import { CHAT_ROUTES } from './features/chat/chat.routes';
+import { CONFIGURATION_ROUTES } from './features/configuration/configuration.routes';
 import { DASHBOARD_ROUTES } from './features/dashboard/dashboard.routes';
 import { HOLIDAYS_ROUTES } from './features/holidays/holidays.routes';
 import { MARKET_ROUTES } from './features/market/market.routes';
@@ -44,6 +45,7 @@ export const routes: Routes = [
       ...ANALYSIS_ROUTES,
       ...AUDIT_ROUTES,
       ...SETTINGS_ROUTES,
+      ...CONFIGURATION_ROUTES,
     ],
   },
   { path: '**', redirectTo: '' },

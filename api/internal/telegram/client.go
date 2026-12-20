@@ -270,4 +270,21 @@ func (c *Client) GetMe(ctx context.Context) (User, error) {
 }
 
 // ChatIDString formats a chat id for logs.
+// WebhookInfo is the subset of getWebhookInfo PreBell shows on the Configuration page.
+type WebhookInfo struct {
+	URL                  string `json:"url"`
+	PendingUpdateCount   int    `json:"pending_update_count"`
+	LastErrorDate        int64  `json:"last_error_date"`
+	LastErrorMessage     string `json:"last_error_message"`
+	MaxConnections       int    `json:"max_connections"`
+	HasCustomCertificate bool   `json:"has_custom_certificate"`
+}
+
+// GetWebhookInfo reports where Telegram sends updates and its last delivery error.
+func (c *Client) GetWebhookInfo(ctx context.Context) (WebhookInfo, error) {
+	var w WebhookInfo
+	err := c.Call(ctx, "getWebhookInfo", map[string]any{}, &w)
+	return w, err
+}
+
 func ChatIDString(id int64) string { return strconv.FormatInt(id, 10) }

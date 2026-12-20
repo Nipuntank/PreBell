@@ -34,10 +34,70 @@ const (
 
 var warnOnce sync.Once
 
-// ActiveProvider resolves the provider from the environment ("" = none configured).
+// KeySet reports whether the provider's API key is in the environment.
+func KeySet(p Provider) bool {
+	switch p {
+	case ProviderClaude:
+		return strings.TrimSpace(os.Getenv("ANTHROPIC_API_KEY")) != ""
+	case ProviderGemini:
+		return strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != ""
+	}
+	return false
+}
+
+// ParseProvider maps "claude"/"anthropic"/"gemini"/"google" to a Provider ("" for anything else).
+func ParseProvider(s string) Provider {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "claude", "anthropic":
+		return ProviderClaude
+	case "gemini", "google":
+		return ProviderGemini
+	}
+	return ""
+}
+
+// ---- runtime choice (Configuration page) ----
+//
+// The Configuration page may pick the provider at runtime (stored in analytics_config key 'ai_provider',
+// see internal/modules/configuration). It wins over AI_PROVIDER, but only while that provider's key is
+// set — otherwise the environment rule below applies, so a removed key can never leave AI pointing at
+// a provider that cannot answer. Every llm.New() call (and the shared chat agent, see agent.Setup)
+// reads it, so a switch applies to the next AI call without a restart.
+
+var (
+	overrideMu sync.RWMutex
+	override   Provider
+)
+
+// SetProviderOverride sets ("" clears) the runtime provider choice.
+func SetProviderOverride(p Provider) {
+	overrideMu.Lock()
+	override = p
+	overrideMu.Unlock()
+}
+
+// ProviderOverride is the runtime choice ("" = none; the environment decides).
+func ProviderOverride() Provider {
+	overrideMu.RLock()
+	defer overrideMu.RUnlock()
+	return override
+}
+
+// EnvProvider is the provider the environment alone picks (AI_PROVIDER + keys), ignoring the override.
+func EnvProvider() Provider { return envProvider() }
+
+// ActiveProvider resolves the provider ("" = none configured): the runtime choice when its key is
+// set, else the environment (AI_PROVIDER + keys).
 func ActiveProvider() Provider {
-	claudeKey := strings.TrimSpace(os.Getenv("ANTHROPIC_API_KEY")) != ""
-	geminiKey := strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != ""
+	if p := ProviderOverride(); p != "" && KeySet(p) {
+		return p
+	}
+	return envProvider()
+}
+
+func envProvider() Provider {
+	claudeKey := KeySet(ProviderClaude)
+	geminiKey := KeySet(ProviderGemini)
 	switch p := strings.ToLower(strings.TrimSpace(os.Getenv("AI_PROVIDER"))); p {
 	case "claude", "anthropic":
 		if claudeKey {

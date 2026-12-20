@@ -513,3 +513,35 @@ func TestRateLimiterWindow(t *testing.T) {
 		t.Fatalf("cancelled wait: %v", err)
 	}
 }
+
+// The Configuration page's runtime choice wins over AI_PROVIDER, but only while its key is set.
+func TestProviderOverride(t *testing.T) {
+	t.Cleanup(func() { SetProviderOverride("") })
+	cases := []struct {
+		override    Provider
+		env, ck, gk string
+		want        Provider
+	}{
+		{ProviderClaude, "gemini", "ck", "gk", ProviderClaude},
+		{ProviderGemini, "claude", "ck", "gk", ProviderGemini},
+		{ProviderClaude, "gemini", "", "gk", ProviderGemini}, // no Claude key: the override is ignored
+		{ProviderGemini, "", "ck", "", ProviderClaude},
+		{"", "gemini", "ck", "gk", ProviderGemini},
+	}
+	for _, c := range cases {
+		clearAIEnv(t)
+		t.Setenv("AI_PROVIDER", c.env)
+		t.Setenv("ANTHROPIC_API_KEY", c.ck)
+		t.Setenv("GEMINI_API_KEY", c.gk)
+		SetProviderOverride(c.override)
+		if got := ActiveProvider(); got != c.want {
+			t.Errorf("%+v: got %q want %q", c, got, c.want)
+		}
+		if got := EnvProvider(); c.override == "" && got != c.want {
+			t.Errorf("EnvProvider %+v: got %q", c, got)
+		}
+	}
+	if ParseProvider("Anthropic") != ProviderClaude || ParseProvider("google") != ProviderGemini || ParseProvider("x") != "" {
+		t.Error("ParseProvider")
+	}
+}

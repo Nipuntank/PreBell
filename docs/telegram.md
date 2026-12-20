@@ -13,8 +13,8 @@ alerts and briefs. There is no long-running bot process.
 
 | Variable | What | Without it |
 |---|---|---|
-| `TELEGRAM_BOT_TOKEN` | Token from BotFather | Nothing is sent. Alerts stay `queued` (moved to the brief after 24 h); `alert_sender`, `brief_*` record `skipped`; the webhook answers 503; Settings says "not set up yet". |
-| `TELEGRAM_BOT_USERNAME` | Bot username without `@` | No `t.me/...?start=` deep link; Settings shows the `/start <code>` text to send by hand. |
+| `TELEGRAM_BOT_TOKEN` | Token from BotFather | Nothing is sent. Alerts stay `queued` (moved to the brief after 24 h); `alert_sender`, `brief_*` record `skipped`; the webhook answers 503; Configuration says "not set up yet". |
+| `TELEGRAM_BOT_USERNAME` | Bot username without `@` | No `t.me/...?start=` deep link; Configuration shows the `/start <code>` text to send by hand. |
 | `TELEGRAM_WEBHOOK_SECRET` | Random string: `openssl rand -hex 32` | The webhook refuses every request (503), so commands and chat don't work. Sending still works. |
 | `PUBLIC_API_URL` | Public https URL of the Go API (e.g. `https://api.example.com`) | `make telegram-setup` skips the webhook step. |
 | `APP_BASE_URL` | Website URL for "Open on website" buttons (default `http://localhost:4200`) | Localhost/127.x URLs are dropped from buttons (Telegram rejects them). |
@@ -30,7 +30,7 @@ and set `PUBLIC_API_URL` to the tunnel URL, or test with the fake Bot API (secti
 
 ## 2. Linking a user (multi-user)
 
-1. Website → **Settings → Connect Telegram** → `POST /api/telegram/link-code` returns a one-time code
+1. Website → **Configuration → Connect Telegram** → `POST /api/telegram/link-code` returns a one-time code
    (16 chars, valid **10 minutes**, works **once**; asking again replaces the old code) and the deep link
    `https://t.me/<bot>?start=<code>`.
 2. The user taps **Start**; Telegram sends `/start <code>` to the webhook. The code is consumed atomically,

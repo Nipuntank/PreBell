@@ -21,6 +21,7 @@ package under `internal/` (`internal/alerts`, `internal/news`, `internal/agent`,
 | `reports/` | `/reports`, `/reports/{id}`, `/weekly-reports/*` | `report_cleanup`, `p6_weekly_report` | `internal/agent`, `internal/analysis/store` |
 | `chat/` | `/ai/status`, `/chat` (SSE), `/chat/sessions*` | — | `internal/agent`, `internal/llm`, `internal/chat` |
 | `premarket/` | `/premarket/today` | `premarket_outlook` | `internal/premarket` |
+| `configuration/` | `/configuration` (integration status: Telegram bot + webhook, AI provider + usage, Angel One, email), `/configuration/ai-provider` (runtime switch, stored in `analytics_config`) | — | `internal/llm`, `internal/telegram` |
 | `settings/` | `/notifications/settings`, `/notifications/mute`, `/notifications/test`, `/notifications/ai-prefs` | — | `internal/alerts` |
 | `telegram/` | public `POST /telegram/webhook`; `/telegram/status`, `/telegram/link-code`, `/telegram/link` | — | `internal/telegram`, `internal/telegram/bot` |
 | `audit/` | `/audit` (Activity log: `?entity=&action=&from=&to=&q=&limit=&before=`, own rows only; written by DB triggers, migration `20261204007200_audit_log.sql`) | — | `internal/audit` |

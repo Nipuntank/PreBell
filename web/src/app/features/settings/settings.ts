@@ -17,7 +17,7 @@ import { Skeleton } from '../../shared/skeleton';
 import { ThemeToggle } from '../../shared/theme-toggle';
 import { PrivacyService } from '../../core/privacy.service';
 import { AiPrefsCard } from './ai-prefs';
-import { ChannelSettings, LinkCode, SettingsResponse, Thresholds } from './settings.types';
+import { ChannelSettings, SettingsResponse, Thresholds } from './settings.types';
 import { CardHeader } from '../../shared/card-header';
 import { ActionBar } from '../../shared/action-bar';
 
@@ -34,23 +34,28 @@ function dateToHm(d: Date | null): string {
 }
 
 /**
- * Settings: Profile, Appearance, Telegram, Notifications & quiet hours (delivery, pause, briefs),
- * AI preferences, alert thresholds + routing, Danger zone. Every action reports back with a toast.
+ * Settings = personal preferences: Profile, Appearance, Notifications & quiet hours (pause, briefs, cap),
+ * AI preferences, alert thresholds + routing, Danger zone (sign out). Every action reports back with a toast.
+ * Integrations (Telegram connect / delivery on-off / test, AI provider, live prices, email) are on
+ * Configuration (features/configuration).
  */
 @Component({
   selector: 'app-settings',
   imports: [DatePipe, FormsModule, RouterLink, ButtonModule, DatePicker, InputText, ToggleSwitch, PageHeader, AiPrefsCard, Skeleton,
     ThemeToggle, AppSelect, AppField, CardHeader, ActionBar],
   template: `
-    <app-page-header title="Settings" subtitle="Your profile, appearance, Telegram, notifications and AI preferences">
-      <a routerLink="/alerts" class="btn btn-quiet btn-sm"><i class="pi pi-bell text-xs"></i>Recent alerts</a>
+    <app-page-header title="Settings" subtitle="Your profile, appearance, notifications, AI preferences and alert thresholds">
+      <div class="flex flex-wrap gap-2">
+        <a routerLink="/alerts" class="btn btn-quiet btn-sm"><i class="pi pi-bell text-xs"></i>Recent alerts</a>
+        <a routerLink="/configuration" class="btn btn-quiet btn-sm"><i class="pi pi-sliders-v text-xs"></i>Configuration</a>
+      </div>
     </app-page-header>
 
     @if (loadError()) { <div class="banner-error mb-4" role="alert"><i class="pi pi-exclamation-triangle"></i><span>{{ loadError() }}</span>
       <button type="button" class="link ml-auto text-xs" (click)="load()">Retry</button></div> }
 
     <div class="grid gap-4 xl:grid-cols-2 2xl:grid-cols-3 items-start stagger">
-      <!-- Profile + Appearance (work even when the settings API is down) + Telegram -->
+      <!-- Profile + Appearance (work even when the settings API is down) -->
       <div class="flex flex-col gap-4 min-w-0">
         <section class="card p-5" aria-labelledby="st-profile">
           <app-card-header class="mb-4" icon="pi pi-user" headingId="st-profile">Profile</app-card-header>
@@ -79,64 +84,17 @@ function dateToHm(d: Date | null): string {
           </label>
         </section>
 
-      @if (s(); as s) {
-        <!-- Telegram -->
-        <section class="card p-5 min-w-0" aria-labelledby="st-telegram">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <app-card-header icon="pi pi-send" headingId="st-telegram">Telegram</app-card-header>
-            @if (s.telegram.linked) { <span class="chip chip-star"><i class="pi pi-check text-[10px]"></i>Connected</span> }
-            @else { <span class="chip bg-surface-muted text-text-muted">Not connected</span> }
-          </div>
-          @if (!s.telegram.configured) {
-            <p class="banner-warn mb-3"><i class="pi pi-exclamation-triangle mr-1"></i>
-              The Telegram bot is not set up on the server yet (<code>TELEGRAM_BOT_TOKEN</code>). You can create a code now;
-              alerts stay queued and go out once the bot is configured.
-            </p>
-          }
-          @if (s.telegram.linked) {
-            <p class="text-sm text-text-muted mb-4">
-              Connected @if (s.telegram.linkedAt) { on {{ s.telegram.linkedAt | date: 'd MMM y, h:mm a' }} }.
-              Alerts and briefs arrive in your Telegram chat.</p>
-            <p-button label="Send test message" icon="pi pi-send" severity="secondary" [outlined]="true" size="small"
-                      [disabled]="busy() || !s.telegram.configured" (onClick)="test()" />
-          } @else {
-            <p class="text-sm text-text-muted mb-4">Get alerts, the morning brief and the evening wrap on your phone, and ask the agent questions.</p>
-            @if (code(); as c) {
-              <div class="border border-secondary/30 bg-secondary-soft rounded-control p-3 text-sm">
-                @if (c.deepLink) {
-                  <a [href]="c.deepLink" target="_blank" rel="noopener" class="btn btn-sm">
-                    <i class="pi pi-telegram"></i> Open Telegram and tap Start</a>
-                  <p class="mt-2 text-text-muted">Or send this to <b>&#64;{{ c.botUsername }}</b>:</p>
-                } @else {
-                  <p class="text-text-muted">Send this to the bot in Telegram:</p>
-                }
-                <div class="flex items-center gap-2 mt-1 min-w-0">
-                  <code class="min-w-0 px-2 py-1 bg-surface border border-border rounded-control font-mono break-all">{{ c.command }}</code>
-                  <button type="button" class="icon-btn shrink-0" (click)="copy(c.command)" aria-label="Copy command" title="Copy"><i class="pi pi-copy"></i></button>
-                </div>
-                <p class="mt-2 text-xs text-text-muted">
-                  @if (secondsLeft() > 0) { Code works once and expires in <span class="price">{{ mmss() }}</span>. }
-                  @else { This code has expired. <button type="button" class="link" (click)="newCode()">Get a new one</button> }
-                </p>
-                <button type="button" class="mt-2 link text-xs" (click)="load()">I've tapped Start — refresh</button>
-              </div>
-            } @else {
-              <p-button label="Connect Telegram" icon="pi pi-link" size="small" [disabled]="busy()" (onClick)="newCode()" />
-            }
-          }
-        </section>
-
-      }
       </div>
 
       @if (s(); as s) {
         <!-- Notifications & quiet hours -->
         <section class="card p-5 min-w-0" aria-labelledby="st-notify">
           <app-card-header class="mb-4" icon="pi pi-clock" headingId="st-notify">Notifications &amp; quiet hours</app-card-header>
-          <label class="flex items-center justify-between gap-3 text-sm mb-4">
-            <span>Send alerts to Telegram instantly</span>
-            <p-toggleswitch [(ngModel)]="ch.enabled" ariaLabel="Send alerts to Telegram instantly" />
-          </label>
+          @if (!s.telegram.linked || !s.channel.enabled) {
+            <p class="banner-warn mb-4"><i class="pi pi-info-circle mr-1"></i>
+              {{ !s.telegram.linked ? 'Telegram is not connected' : 'Telegram delivery is off' }}, so alerts wait on the website.
+              <a routerLink="/configuration" class="link">Open Configuration</a></p>
+          }
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3">
             <app-field label="Quiet hours from">
               <p-datepicker [ngModel]="quietFrom()" (ngModelChange)="ch.quietFrom = toHm($event); quietFrom.set($event)" [timeOnly]="true" hourFormat="24"
@@ -191,11 +149,6 @@ function dateToHm(d: Date | null): string {
             <h2 id="st-danger" class="card-title mb-1"><span class="chip-icon !bg-loss-soft !text-loss"><i class="pi pi-exclamation-triangle"></i></span>Danger zone</h2>
             <p class="text-xs text-text-muted mb-3">These take effect right away.</p>
             <div class="flex flex-col divide-y divide-divider text-sm">
-              <div class="flex flex-wrap items-center justify-between gap-3 py-2.5">
-                <span class="min-w-0">Disconnect Telegram<span class="block text-xs text-text-muted">Stop alerts and briefs in your Telegram chat.</span></span>
-                <p-button label="Disconnect" icon="pi pi-link" severity="danger" [outlined]="true" size="small"
-                          [disabled]="busy() || !s.telegram.linked" (onClick)="disconnect()" />
-              </div>
               <div class="flex flex-wrap items-center justify-between gap-3 py-2.5">
                 <span class="min-w-0">Sign out<span class="block text-xs text-text-muted">End this session on this browser.</span></span>
                 <p-button label="Sign out" icon="pi pi-sign-out" severity="danger" [outlined]="true" size="small" (onClick)="signOut()" />
@@ -276,7 +229,6 @@ export class Settings implements OnInit, OnDestroy {
   email = computed(() => this.auth.user()?.email ?? '');
   initial = computed(() => (this.name() || this.email() || '?').charAt(0).toUpperCase());
   toHm = dateToHm;
-  code = signal<LinkCode | null>(null);
   private now = signal(Date.now());
   private timer?: ReturnType<typeof setInterval>;
 
@@ -292,22 +244,10 @@ export class Settings implements OnInit, OnDestroy {
     const mu = this.s()?.channel.mutedUntil;
     return mu && new Date(mu).getTime() > this.now() ? mu : null;
   });
-  secondsLeft = computed(() => {
-    const c = this.code();
-    return c ? Math.max(0, Math.floor((new Date(c.expiresAt).getTime() - this.now()) / 1000)) : 0;
-  });
-  mmss = computed(() => {
-    const t = this.secondsLeft();
-    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-  });
 
   ngOnInit() {
     this.load();
-    this.timer = setInterval(() => {
-      this.now.set(Date.now());
-      // while a code is open, notice the link as soon as the user taps Start
-      if (this.code() && this.secondsLeft() > 0 && this.now() % 5000 < 1000) this.refreshLink();
-    }, 1000);
+    this.timer = setInterval(() => this.now.set(Date.now()), 15000); // "Paused until" expires on its own
   }
   ngOnDestroy() {
     clearInterval(this.timer);
@@ -330,36 +270,6 @@ export class Settings implements OnInit, OnDestroy {
     this.en = { ...r.enabled };
     this.route = {};
     for (const k of r.kinds) this.route[k.kind] = r.channel.routing[k.kind] ?? 'instant';
-    if (r.telegram.linked) this.code.set(null);
-  }
-
-  private refreshLink() {
-    this.api.get<SettingsResponse['telegram']>('/api/telegram/status').subscribe({
-      next: (t) => {
-        if (t.linked) {
-          this.notify.success('Telegram connected. Alerts and briefs will arrive there.');
-          this.load();
-        }
-      },
-    });
-  }
-
-  newCode() {
-    this.busy.set(true);
-    this.api.post<LinkCode>('/api/telegram/link-code', {}).subscribe({
-      next: (c) => { this.code.set(c); this.busy.set(false); this.notify.info('Connection code created. Send it to the bot within its time limit.'); },
-      error: (e) => { this.notify.error(e, 'Could not create a code'); this.busy.set(false); },
-    });
-  }
-
-  async disconnect() {
-    const ok = await this.confirm.ask({ header: 'Disconnect Telegram?', message: 'You will stop getting alerts and briefs in Telegram. You can connect again any time.', acceptLabel: 'Disconnect' });
-    if (!ok) return;
-    this.busy.set(true);
-    this.api.delete('/api/telegram/link').subscribe({
-      next: () => { this.busy.set(false); this.notify.success('Telegram disconnected.'); this.load(); },
-      error: (e) => { this.notify.error(e, 'Could not disconnect Telegram'); this.busy.set(false); },
-    });
   }
 
   async signOut() {
@@ -367,14 +277,6 @@ export class Settings implements OnInit, OnDestroy {
     if (!ok) return;
     await this.auth.logout();
     this.notify.success('Signed out. See you at the next bell.');
-  }
-
-  test() {
-    this.busy.set(true);
-    this.api.post('/api/notifications/test', {}).subscribe({
-      next: () => { this.notify.success('Test message sent. Check Telegram.'); this.busy.set(false); },
-      error: (e) => { this.notify.error(e, 'Test message failed'); this.busy.set(false); },
-    });
   }
 
   mute(minutes: number) {
@@ -389,13 +291,6 @@ export class Settings implements OnInit, OnDestroy {
       },
       error: (e) => { this.notify.error(e, 'Could not change the pause'); this.busy.set(false); },
     });
-  }
-
-  copy(text: string) {
-    navigator.clipboard?.writeText(text).then(
-      () => this.notify.success('Command copied. Paste it in the bot chat.'),
-      () => this.notify.warn('Could not copy. Select the command and copy it by hand.'),
-    );
   }
 
   private save(body: unknown, tag: 'channel' | 'alerts') {
@@ -414,7 +309,7 @@ export class Settings implements OnInit, OnDestroy {
 
   saveChannel() {
     const c = this.ch;
-    this.save({ channel: { enabled: c.enabled, quietFrom: c.quietFrom, quietTo: c.quietTo, dailyCap: Number(c.dailyCap),
+    this.save({ channel: { quietFrom: c.quietFrom, quietTo: c.quietTo, dailyCap: Number(c.dailyCap),
       criticalInQuiet: c.criticalInQuiet, morningBrief: c.morningBrief, eveningBrief: c.eveningBrief } }, 'channel');
   }
 

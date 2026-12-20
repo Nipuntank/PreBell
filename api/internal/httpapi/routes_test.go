@@ -22,7 +22,7 @@ func TestRoutesNeedAuth(t *testing.T) {
 	}
 	loc, _ := time.LoadLocation("Asia/Kolkata")
 	h := (&Server{Deps: &modules.Deps{Cfg: &config.Config{Location: loc, CORSOrigins: []string{"http://localhost:4200"}}, Auth: svc}}).Routes()
-	for _, path := range []string{"/api/premarket/today", "/api/news/picks", "/api/notifications/ai-prefs"} {
+	for _, path := range []string{"/api/premarket/today", "/api/news/picks", "/api/notifications/ai-prefs", "/api/configuration"} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		if rec.Code != http.StatusUnauthorized {

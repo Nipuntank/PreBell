@@ -21,7 +21,7 @@ import (
 //
 // It also turns on the optional AI summary paragraph of the weekly report (wireSummary).
 func Jobs(d *modules.Deps) []cron.Job {
-	ag := agent.Setup(d.Pool, d.Cfg.Location)
+	agent.Setup(d.Pool, d.Cfg.Location)
 	st := store.New(d.Pool, d.Q, d.Cfg.Location)
 	wireSummary(d)
 	return []cron.Job{
@@ -29,7 +29,7 @@ func Jobs(d *modules.Deps) []cron.Job {
 			Name: "report_cleanup",
 			Due:  cron.EveryNMinutes(60),
 			Run: func(ctx context.Context) (int, any, error) {
-				n, err := ag.FailStaleReports(ctx)
+				n, err := agent.Setup(d.Pool, d.Cfg.Location).FailStaleReports(ctx)
 				return int(n), map[string]int64{"failed": n}, err
 			},
 		},
@@ -78,17 +78,16 @@ const summarySystem = `You write a 2–3 sentence plain-English summary of an In
 Use only the numbers provided. Neutral tone. Do not recommend buying, selling or any action (no investment advice).
 Use ₹ and Indian number grouping as given. No headings, no bullet points.`
 
-// wireSummary turns on the optional AI paragraph of the weekly report when ANTHROPIC_API_KEY is set
-// (shared client internal/llm, usage logged to ai_usage). Without a key the report is code-only.
+// wireSummary turns on the optional AI paragraph of the weekly report (shared client internal/llm,
+// usage logged to ai_usage). The client is built per call, so it follows the active provider (which the
+// Configuration page can switch at runtime); without an AI key the summarizer errors and the report
+// stays code-only (addSummary ignores the error).
 func wireSummary(d *modules.Deps) {
-	if !llm.Configured() {
-		return
-	}
-	c, err := llm.New(d.Pool)
-	if err != nil {
-		return
-	}
 	summarizer = func(ctx context.Context, user uuid.UUID, secs []store.Section) (string, error) {
+		c, err := llm.New(d.Pool)
+		if err != nil {
+			return "", err
+		}
 		var b strings.Builder
 		for _, s := range secs {
 			fmt.Fprintf(&b, "%s: %s\n", s.Title, s.Text)

@@ -9,6 +9,7 @@ import (
 	_ "prebell/api/internal/modules/auth"
 	_ "prebell/api/internal/modules/briefs"
 	_ "prebell/api/internal/modules/chat"
+	_ "prebell/api/internal/modules/configuration"
 	_ "prebell/api/internal/modules/cron"
 	_ "prebell/api/internal/modules/holidays"
 	_ "prebell/api/internal/modules/market"

@@ -97,7 +97,7 @@ The screenshots use a local test account with made-up holdings. They contain no 
   quiet hours. Alerts that are held back go into the next brief.
 - **Briefs:** a morning brief (8:30 am), an evening wrap (4:00 pm) and a pre-market outlook on trading
   days.
-- **Telegram bot:** link your account from Settings, then use commands such as `/portfolio`, `/mf`,
+- **Telegram bot:** link your account from Configuration, then use commands such as `/portfolio`, `/mf`,
   `/quote INFY`, `/more INFY`, `/star INFY`, `/starred`, `/gold`, `/nifty`, `/market`, `/holidays`,
   `/brief`, `/premarket`, `/mute 2h`, `/unmute`, `/settings`, `/stop` and `/help`. Any other text goes
   to the AI agent.
@@ -316,7 +316,7 @@ From 19:30 IST on trading days, ticks also start the **evening chain**, which lo
    `make telegram-setup` and starts a new tunnel if the old one stops answering.
 3. Or set `PUBLIC_API_URL` yourself and run `make telegram-setup`. It registers the bot commands and
    the webhook.
-4. In the web app, go to **Settings → Connect Telegram**.
+4. In the web app, go to **Configuration → Telegram → Connect Telegram**.
 
 The full guide is [docs/telegram.md](docs/telegram.md).
 
