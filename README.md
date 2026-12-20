@@ -23,31 +23,29 @@ on Telegram, so you know what matters before the market opens.
 
 | Login (light) | Login (dark) |
 |---|---|
-| ![Login page, light theme](docs/screenshots/01-login-light.png) | ![Login page, dark theme](docs/screenshots/12-login-dark.png) |
+| ![Login page, light theme](docs/screenshots/01-login-light.png) | ![Login page, dark theme](docs/screenshots/02-login-dark.png) |
 
 | Dashboard: market overview | Portfolio |
 |---|---|
-| ![Dashboard](docs/screenshots/02-dashboard.png) | ![Portfolio overview](docs/screenshots/03-portfolio.png) |
+| ![Dashboard](docs/screenshots/03-dashboard.png) | ![Portfolio overview](docs/screenshots/04-portfolio.png) |
 
 | Stocks (holdings) | Mutual funds |
 |---|---|
-| ![Stocks](docs/screenshots/04-stocks.png) | ![Mutual funds](docs/screenshots/05-mutual-funds.png) |
+| ![Stocks](docs/screenshots/05-stocks.png) | ![Mutual funds](docs/screenshots/06-mutual-funds.png) |
 
 | Analysis | Company page |
 |---|---|
-| ![Analysis](docs/screenshots/06-analysis.png) | ![Company page for RELIANCE](docs/screenshots/07-company.png) |
+| ![Analysis](docs/screenshots/07-analysis.png) | ![Company page for RELIANCE](docs/screenshots/08-company.png) |
 
 | News with AI impact | Alerts |
 |---|---|
-| ![News and filings](docs/screenshots/08-news.png) | ![Alerts](docs/screenshots/09-alerts.png) |
+| ![News and filings](docs/screenshots/09-news.png) | ![Alerts](docs/screenshots/10-alerts.png) |
 
 | Settings | Gold & silver |
 |---|---|
-| ![Settings](docs/screenshots/10-settings.png) | ![Gold and silver rates](docs/screenshots/11-gold-silver.png) |
+| ![Settings](docs/screenshots/11-settings.png) | ![Gold and silver rates](docs/screenshots/12-gold-silver.png) |
 
-| Portfolio (dark) | News (dark) | Mobile login |
-|---|---|---|
-| ![Portfolio, dark theme](docs/screenshots/13-portfolio-dark.png) | ![News, dark theme](docs/screenshots/14-news-dark.png) | ![Login page on a phone](docs/screenshots/15-login-mobile.png) |
+<p align="center"><img src="docs/screenshots/13-login-mobile.png" alt="Login page on a phone, dark theme" width="260"><br><sub>Login on a phone</sub></p>
 
 The screenshots use a local test account with made-up holdings. They contain no real portfolio data.
 
