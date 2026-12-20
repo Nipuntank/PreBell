@@ -1,0 +1,87 @@
+# Maintenance + backups (PROJECT_SCOPE §17.4 / §17.5). Crons are UTC (IST = UTC + 5:30).
+name: maintenance
+
+on:
+  schedule:
+    - cron: "30 0 * * *"   # daily 06:00 IST    intraday_cleanup
+    - cron: "30 20 * * 6"  # Sunday 02:00 IST   retention_archive (Parquet → R2 archive/)
+    - cron: "0 21 * * 6"   # Sunday 02:30 IST   db_size_check (fails at >= 400 MB → Go notifier alerts admin)
+    - cron: "30 21 * * 6"  # Sunday 03:00 IST   raw_cleanup (R2 raw/ > 90 days)
+    - cron: "0 22 * * 6"   # Sunday 03:30 IST   db_backup (pg_dump → R2 backups/, keep 8)
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Space-separated prebelljobs job names"
+        required: true
+
+concurrency:
+  group: maintenance-${{ github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ARCHIVE_DIR: ${{ github.workspace }}/var/archive
+      BACKUP_MODE: pg_dump
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+    defaults:
+      run:
+        working-directory: jobs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - name: Install pg_dump (matches Supabase Postgres 17)
+        if: github.event.schedule == '0 22 * * 6' || contains(github.event.inputs.jobs, 'db_backup')
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y postgresql-common
+          yes '' | sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+          sudo apt-get install -y postgresql-client-17
+      - name: Pull existing yearly archives from R2 (so they are merged, not overwritten)
+        if: (github.event.schedule == '30 20 * * 6' || contains(github.event.inputs.jobs, 'retention_archive')) && env.R2_BUCKET != ''
+        run: aws s3 sync "s3://$R2_BUCKET/archive/" "$ARCHIVE_DIR" --endpoint-url "$R2_ENDPOINT"
+      - name: Pick jobs
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "30 0 * * *")  J="intraday_cleanup" ;;
+            "30 20 * * 6") J="retention_archive" ;;
+            "0 21 * * 6")  J="db_size_check" ;;
+            "30 21 * * 6") J="raw_cleanup" ;;
+            "0 22 * * 6")  J="db_backup" ;;
+            *)             J="${{ github.event.inputs.jobs }}" ;;
+          esac
+          echo "jobs=$J" >> "$GITHUB_OUTPUT"
+      - name: Run jobs
+        run: |
+          rc=0
+          for j in ${{ steps.pick.outputs.jobs }}; do
+            echo "::group::$j"; uv run prebelljobs "$j" || rc=1; echo "::endgroup::"
+          done
+          exit $rc
+      - name: Push archives / backups to R2
+        if: success() && env.R2_BUCKET != ''
+        run: |
+          [ -d "$ARCHIVE_DIR" ] && aws s3 sync "$ARCHIVE_DIR" "s3://$R2_BUCKET/archive/" --endpoint-url "$R2_ENDPOINT" || true
+          if [ -d var/backups ]; then
+            aws s3 cp var/backups/ "s3://$R2_BUCKET/backups/" --recursive --endpoint-url "$R2_ENDPOINT"
+            # keep the newest 8 backups in R2
+            aws s3 ls "s3://$R2_BUCKET/backups/" --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | sort | head -n -8 |
+              while read -r f; do aws s3 rm "s3://$R2_BUCKET/backups/$f" --endpoint-url "$R2_ENDPOINT"; done
+          fi
+      - name: Prune R2 raw/ older than 90 days
+        if: (github.event.schedule == '30 21 * * 6') && env.R2_BUCKET != ''
+        run: |
+          cutoff=$(date -u -d '90 days ago' +%Y-%m-%d)
+          aws s3 ls "s3://$R2_BUCKET/raw/" --recursive --endpoint-url "$R2_ENDPOINT" |
+            awk -v c="$cutoff" '$1 < c {print $4}' |
+            while read -r k; do aws s3 rm "s3://$R2_BUCKET/$k" --endpoint-url "$R2_ENDPOINT"; done

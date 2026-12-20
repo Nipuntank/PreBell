@@ -1,0 +1,184 @@
+/* PreBell motion + futuristic accents. CSS only, transform/opacity only
+   (one documented exception: .draw animates an SVG stroke-dashoffset).
+   Everything here is switched off under prefers-reduced-motion (bottom of file). */
+
+@layer components {
+  :root {
+    --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-spring: cubic-bezier(0.3, 1.3, 0.5, 1);
+    --dur-fast: 120ms;
+    --dur: 220ms;
+    --dur-slow: 380ms;
+  }
+
+  /* ---------- Route transitions (router withViewTransitions) ---------- */
+  .vt-page { view-transition-name: page; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-group(page) { animation: none; }
+  ::view-transition-old(page) { animation: vt-out var(--dur-fast) ease-in both; }
+  ::view-transition-new(page) { animation: vt-in var(--dur) var(--ease-out) both; }
+
+  /* ---------- Entrance: fade-up + stagger ---------- */
+  /* fill-mode backwards: no transform is left behind, so :hover lifts still work */
+  .fade-up { animation: fade-up var(--dur-slow) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+  .stagger > * { animation: fade-up var(--dur-slow) var(--ease-out) backwards; }
+  .stagger > :nth-child(2)  { animation-delay: 40ms; }
+  .stagger > :nth-child(3)  { animation-delay: 80ms; }
+  .stagger > :nth-child(4)  { animation-delay: 120ms; }
+  .stagger > :nth-child(5)  { animation-delay: 160ms; }
+  .stagger > :nth-child(6)  { animation-delay: 200ms; }
+  .stagger > :nth-child(7)  { animation-delay: 240ms; }
+  .stagger > :nth-child(8)  { animation-delay: 280ms; }
+  .stagger > :nth-child(n + 9) { animation-delay: 320ms; }
+
+  /* ---------- Hover lift (cards, tiles, list links) ---------- */
+  .lift { position: relative; transition: transform var(--dur) var(--ease-out); }
+  .lift::after {
+    content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+    box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--accent) 45%, transparent);
+    opacity: 0; transition: opacity var(--dur) var(--ease-out);
+  }
+  .lift:hover { transform: translateY(-2px); }
+  .lift:hover::after, .lift:focus-visible::after { opacity: 1; }
+
+  /* ---------- Value flash (FlashDirective adds these) ---------- */
+  .flash-gain, .flash-loss { position: relative; isolation: isolate; }
+  .flash-gain::before, .flash-loss::before {
+    content: ''; position: absolute; inset: -1px -4px; border-radius: 4px; z-index: -1; pointer-events: none;
+    animation: flash-fade 1s ease-out forwards;
+  }
+  .flash-gain::before { background: var(--gain-soft); }
+  .flash-loss::before { background: var(--loss-soft); }
+
+  /* ---------- Skeleton shimmer ---------- */
+  .skeleton {
+    position: relative; overflow: hidden; display: block;
+    background: var(--border-divider); border-radius: 6px; min-height: 0.75rem;
+  }
+  .skeleton::after {
+    content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 65%, transparent), transparent);
+    animation: shimmer 1.3s ease-in-out infinite;
+  }
+
+  /* ---------- Theme switch (ThemeService adds .theme-anim for ~300 ms) ---------- */
+  html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+    transition: background-color 260ms ease, color 260ms ease, border-color 260ms ease, fill 260ms ease, stroke 260ms ease !important;
+  }
+
+  /* ---------- Hide my values (PrivacyService adds .privacy-anim for ~300 ms, .values-hidden while on) ---------- */
+  html.privacy-anim :is(.price, .priv) { animation: priv-fade 260ms var(--ease-out); }
+  /* Charts of the user's own money: blurred while values are hidden (axis/tooltip values are masked too). */
+  .priv-blur { transition: filter var(--dur) ease; }
+  html.values-hidden .priv-blur { filter: blur(6px); }
+
+  /* ---------- Sidebar ---------- */
+  /* Sidebar: active link = --selected pill + --selected-text (set by the template) with a 3px --accent-bar;
+     groups open/close by animating their row height. */
+  .nav-active { background: var(--selected); }
+  .nav-active::before {
+    content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px;
+    border-radius: 3px; background: var(--accent-bar);
+  }
+  .nav-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms var(--ease-out); }
+  .nav-sub-open { grid-template-rows: 1fr; }
+  .nav-chev { transition: transform 220ms var(--ease-out); }
+  .nav-chev-open { transform: rotate(180deg); }
+  .nav-item:hover i.nav-chev { transform: none; }
+  .nav-item:hover i.nav-chev-open { transform: rotate(180deg); }
+  .nav-item:not(.nav-active):hover { background: var(--surface-hover); }
+  .nav-item i { transition: transform var(--dur) var(--ease-spring); }
+  .nav-item:hover i { transform: translateX(2px) scale(1.08); }
+
+  /* Menus / popovers */
+  .pop-in { animation: pop-in 160ms var(--ease-out) both; transform-origin: bottom center; }
+  .pop-in-top { animation: pop-in 160ms var(--ease-out) both; transform-origin: top center; }
+
+  /* ---------- Buttons: press + accent glow focus ---------- */
+  :where(button, .p-button, a.btn, [role='button']) { transition: transform var(--dur-fast) ease; }
+  :where(button, .p-button, a.btn, [role='button']):not(:disabled):active { transform: scale(0.97); }
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--accent) 75%, transparent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  /* ---------- Futuristic accents ---------- */
+  .hairline-top {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; pointer-events: none;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 50%, var(--secondary)), var(--secondary));
+  }
+  .glow-saffron { position: relative; isolation: isolate; }
+  .glow-saffron::before {
+    content: ''; position: absolute; z-index: -1; pointer-events: none;
+    left: -10%; right: 30%; top: -90px; height: 240px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+  }
+  .glass {
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
+
+  /* Auto-scrolling ticker: duplicate the items once inside .ticker-track */
+  .ticker { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, black 4%, black 96%, transparent); mask-image: linear-gradient(90deg, transparent, black 4%, black 96%, transparent); }
+  .ticker-track { display: flex; width: max-content; animation: ticker var(--ticker-dur, 45s) linear infinite; }
+  .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+
+  /* ---------- Auth brand panel ---------- */
+  .mesh {
+    position: relative; overflow: hidden; isolation: isolate; color: var(--on-accent);
+    background: linear-gradient(140deg, var(--accent-hover), color-mix(in srgb, var(--accent-hover) 55%, var(--secondary)) 55%, var(--secondary));
+  }
+  .mesh::before, .mesh::after {
+    content: ''; position: absolute; z-index: -1; width: 70%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  }
+  .mesh::before {
+    top: -25%; left: -15%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 70%, transparent), transparent);
+    animation: drift-a 14s ease-in-out infinite alternate;
+  }
+  .mesh::after {
+    bottom: -30%; right: -20%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--secondary) 75%, transparent), transparent);
+    animation: drift-b 18s ease-in-out infinite alternate;
+  }
+  .candle-rise { transform-box: fill-box; transform-origin: bottom; animation: rise 600ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms + 200ms); }
+  .draw { stroke-dasharray: var(--len, 600); stroke-dashoffset: var(--len, 600); animation: draw 1.8s var(--ease-out) 700ms forwards; }
+  .float-y { animation: float-y 6s ease-in-out infinite alternate; }
+
+  .shake { animation: shake 380ms ease-in-out; }
+}
+
+@keyframes vt-out { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } }
+@keyframes flash-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes priv-fade { from { opacity: 0.15; } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96) translateY(4px); } }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@keyframes drift-a { to { transform: translate(18%, 22%) scale(1.15); } }
+@keyframes drift-b { to { transform: translate(-20%, -16%) scale(1.1); } }
+@keyframes rise { from { opacity: 0; transform: scaleY(0); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes float-y { to { transform: translateY(-6px); } }
+@keyframes shake {
+  20% { transform: translateX(-6px); } 40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); } 80% { transform: translateX(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ticker-track, .mesh::before, .mesh::after, .skeleton::after, .float-y { animation: none !important; }
+  .ticker { overflow-x: auto; }
+  .lift:hover, .nav-item:hover i { transform: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

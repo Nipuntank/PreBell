@@ -1,0 +1,59 @@
+# Phase 6 Python jobs (PROJECT_SCOPE §16). Crons are UTC (IST = UTC + 5:30).
+#   mf_portfolios — AMC monthly portfolio disclosures → mf_holding (look-through). SEBI deadline is the
+#                   10th, so the 12th 10:30 IST run; a re-run on the 15th catches late AMCs.
+#   mf_ter        — AMFI Total Expense Ratio → mf_scheme.expense_ratio (Regular vs Direct check).
+#                   Weekly (TERs change on notice), Monday 10:00 IST.
+# The Go service runs Phase 6's own nightly snapshot, screener alerts and Sunday weekly report from
+# /cron/tick (api/cmd/server/jobs_phase6.go) — no workflow needed for those.
+name: phase6-analysis
+
+on:
+  schedule:
+    - cron: "0 5 12 * *"   # 12th 10:30 IST   mf_portfolios
+    - cron: "0 5 15 * *"   # 15th 10:30 IST   mf_portfolios (late AMCs)
+    - cron: "30 4 * * 1"   # Monday 10:00 IST mf_ter
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Space-separated prebelljobs job names (mf_portfolios, mf_ter)"
+        required: true
+        default: "mf_ter mf_portfolios"
+
+concurrency:
+  group: phase6-${{ github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RAW_DIR: ${{ github.workspace }}/var/raw
+    defaults:
+      run:
+        working-directory: jobs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - name: Pick jobs
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 5 12 * *"|"0 5 15 * *") J="mf_portfolios" ;;
+            "30 4 * * 1")              J="mf_ter" ;;
+            *)                         J="${{ github.event.inputs.jobs }}" ;;
+          esac
+          echo "jobs=$J" >> "$GITHUB_OUTPUT"
+      - name: Run
+        run: |
+          rc=0
+          for j in ${{ steps.pick.outputs.jobs }}; do
+            echo "::group::$j"
+            uv run prebelljobs "$j" || rc=1
+            echo "::endgroup::"
+          done
+          exit $rc

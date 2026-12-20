@@ -1,0 +1,150 @@
+{
+  "statement_period": {
+    "from": "01-Nov-2026",
+    "to": "30-Nov-2026"
+  },
+  "investor_info": {
+    "name": "Ravi Testkumar",
+    "email": "ravi.testkumar@example.com",
+    "address": "12 Fake Street, Testnagar 400001",
+    "mobile": "9999900000"
+  },
+  "file_type": "NSDL",
+  "nps": null,
+  "parse_warnings": [],
+  "accounts": [
+    {
+      "name": "TEST BROKING LTD",
+      "type": "NSDL Demat Account",
+      "dp_id": "IN300123",
+      "client_id": "10234567",
+      "folios": 4,
+      "balance": "53525.07",
+      "owners": [
+        {
+          "name": "Ravi Testkumar",
+          "PAN": "ABCDE1234F"
+        }
+      ],
+      "equities": [
+        {
+          "name": "INFOSYS LIMITED",
+          "isin": "INE009A01021",
+          "num_shares": "10",
+          "price": "1500.10",
+          "value": "15001.00",
+          "symbol": "INFY",
+          "exchange": "NSE"
+        },
+        {
+          "name": "NIPPON INDIA ETF NIFTY 50 BEES",
+          "isin": "INF204KB14I2",
+          "num_shares": "50",
+          "price": "280.50",
+          "value": "14025.00",
+          "symbol": "NIFTYBEES",
+          "exchange": "NSE"
+        }
+      ],
+      "mutual_funds": [
+        {
+          "name": "HDFC INDEX FUND - NIFTY 50 PLAN - DIRECT GROWTH",
+          "isin": "INF179K01WA6",
+          "amfi": "119063",
+          "type": "EQUITY",
+          "balance": "100.123",
+          "nav": "230.50",
+          "value": "23078.35",
+          "avg_cost": "200.00",
+          "total_cost": "20024.60",
+          "ucc": null,
+          "folio": null,
+          "pnl": null,
+          "return": null
+        }
+      ],
+      "bonds": [
+        {
+          "name": "TEST CORP NCD 9% 2028",
+          "isin": "INE000X07011",
+          "num_bonds": "10",
+          "value": "10000",
+          "face_value": "1000",
+          "coupon_rate": "9",
+          "coupon_frequency": "ANNUAL",
+          "maturity_date": "2028-03-31",
+          "market_price": null
+        }
+      ]
+    },
+    {
+      "name": "ANOTHER BROKER",
+      "type": "CDSL Demat Account",
+      "dp_id": "12081600",
+      "client_id": "87654321",
+      "folios": 2,
+      "balance": "19502.50",
+      "owners": [
+        {
+          "name": "Ravi Testkumar",
+          "PAN": "ABCDE1234F"
+        }
+      ],
+      "equities": [
+        {
+          "name": "TATA CONSULTANCY SERVICES LTD",
+          "isin": "INE467B01029",
+          "num_shares": "5",
+          "price": "3900.50",
+          "value": "19502.50",
+          "symbol": "TCS",
+          "exchange": "NSE"
+        },
+        {
+          "name": "RELIANCE INDUSTRIES LTD",
+          "isin": "INE002A01018",
+          "num_shares": "0",
+          "price": "2500",
+          "value": "0",
+          "symbol": "RELIANCE",
+          "exchange": "NSE"
+        }
+      ],
+      "mutual_funds": [],
+      "bonds": []
+    },
+    {
+      "name": "Mutual Fund Folios",
+      "type": "Mutual Fund Folios",
+      "dp_id": "",
+      "client_id": "",
+      "folios": 1,
+      "balance": "11050.00",
+      "owners": [
+        {
+          "name": "Ravi Testkumar",
+          "PAN": "ABCDE1234F"
+        }
+      ],
+      "equities": [],
+      "bonds": [],
+      "mutual_funds": [
+        {
+          "name": "MIRAE ASSET LARGE CAP FUND - DIRECT PLAN - GROWTH",
+          "isin": "INF769K01AX2",
+          "amfi": "118834",
+          "type": "EQUITY",
+          "balance": "110.5",
+          "nav": "100.00",
+          "value": "11050.00",
+          "avg_cost": null,
+          "total_cost": "9000.00",
+          "ucc": null,
+          "folio": "77775555 / 31",
+          "pnl": null,
+          "return": null
+        }
+      ]
+    }
+  ]
+}

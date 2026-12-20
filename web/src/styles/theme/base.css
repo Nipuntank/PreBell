@@ -1,0 +1,237 @@
+/* App-level base + small semantic helpers. Colours only via the tokens. */
+
+@layer base {
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1 { font-weight: 700; letter-spacing: -0.01em; }
+  h2, h3, h4, th { font-weight: 600; }
+  ::selection { background: var(--accent-soft); color: var(--accent-text); }
+  input::placeholder, textarea::placeholder { color: var(--text-faint); }
+  a { text-underline-offset: 2px; }
+  /* Native form controls (checkbox, radio, range) pick up the brand colour. */
+  input, select, textarea { accent-color: var(--accent); }
+}
+
+@layer components {
+  /* Legacy aliases kept so older templates keep working. Prefer .price / text-gain / text-loss. */
+  .num  { font-family: var(--font-numbers); font-variant-numeric: tabular-nums; }
+  .up   { color: var(--gain); }
+  .down { color: var(--loss); }
+
+  /* Page title subtitle: <h1>…</h1><p class="page-sub">…</p> */
+  .page-sub { color: var(--text-muted); font-size: 0.8125rem; font-weight: 400; margin-top: 0.125rem; }
+
+  /* Card header: icon in an accent-soft chip + 600 title. */
+  .card-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.9375rem; }
+  .chip-icon {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 1.75rem; height: 1.75rem; border-radius: var(--radius-control);
+    background: var(--accent-soft); color: var(--accent-text); font-size: 0.8125rem;
+  }
+
+  /* Tag (teal secondary) */
+  .tag {
+    display: inline-flex; align-items: center; gap: 0.25rem; padding: 1px 8px; border-radius: 6px;
+    background: var(--secondary-soft); color: var(--secondary); font-size: 11px; font-weight: 600;
+  }
+
+  /* Banner for warnings / not-configured notices */
+  .banner-warn {
+    background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border);
+    border-radius: var(--radius-control); padding: 0.5rem 0.75rem; font-size: 0.8125rem;
+  }
+
+  /* Text link in accent colour */
+  .link { color: var(--accent-text); font-weight: 600; }
+  .link:hover { text-decoration: underline; }
+
+  /* Buttons: .btn (accent, from tokens.css) + variants. Add .btn-sm for the compact 32px size. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; text-decoration: none; line-height: 1.25; }
+  .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+  .btn { min-height: var(--control-h); }
+  .btn-sm { min-height: 0; height: var(--control-h-sm); padding: 0 0.75rem; font-size: 0.8125rem; }
+  .btn-primary { /* alias of .btn */ }
+  .btn-quiet { background: var(--surface); color: var(--text); border: 1px solid var(--border-control); }
+  .btn-quiet:hover { background: var(--surface-hover); }
+  .btn-danger { background: var(--loss-soft); color: var(--loss); border: 1px solid color-mix(in srgb, var(--loss) 30%, transparent); }
+  .btn-danger:hover { background: var(--loss-soft); border-color: var(--loss); }
+
+  /* Plain inputs / selects (non-PrimeNG) */
+  .input {
+    height: var(--control-h); padding: 0 0.625rem; font-size: 0.875rem; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border-control); border-radius: var(--radius-control);
+  }
+  .input:hover { border-color: var(--text-faint); }
+  .input:focus { border-color: var(--accent); }
+  textarea.input { height: auto; padding: 0.5rem; }
+
+  /* Segmented control (theme switch, tabs) */
+  .seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--radius-control); background: var(--surface-muted); border: 1px solid var(--border-control); }
+  .seg > button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;
+    padding: 0.25rem 0.625rem; border-radius: calc(var(--radius-control) - 2px);
+    font-size: 0.75rem; font-weight: 600; color: var(--text-muted); white-space: nowrap;
+  }
+  .seg > button:hover { color: var(--text); }
+  .seg > button[aria-pressed="true"], .seg > button.on {
+    background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow-card);
+  }
+
+  /* Form fields (shared/field.ts): label above, control, error or hint below. */
+  .field { display: flex; flex-direction: column; gap: 0.375rem; min-width: 0; }
+  .field-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+  .field-hint { font-size: 0.75rem; color: var(--text-faint); }
+  .field-error { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--loss); }
+  .field-error .pi { font-size: 0.75rem; }
+
+  /* Inline error banner (form dialogs, failed loads). Action feedback goes to toasts. */
+  .banner-error {
+    display: flex; align-items: flex-start; gap: 0.5rem; background: var(--loss-soft); color: var(--loss);
+    border: 1px solid color-mix(in srgb, var(--loss) 30%, transparent); border-radius: var(--radius-control);
+    padding: 0.5rem 0.75rem; font-size: 0.8125rem;
+  }
+  .banner-error .pi { margin-top: 0.125rem; }
+
+  /* Icon-only action button in lists/tables (edit, delete). Add .danger for deletes. */
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem;
+    border-radius: var(--radius-control); color: var(--text-muted);
+  }
+  .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .icon-btn.danger:hover { background: var(--loss-soft); color: var(--loss); }
+  .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  /* "Hide my values" eye button (shared/privacy.ts): accent while values are hidden. */
+  .priv-toggle { width: 2.5rem; height: 2.5rem; border: 1px solid var(--border-control); background: var(--surface); }
+  .priv-toggle .pi { font-size: 1.125rem; }
+  .priv-toggle-on { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent); }
+  .priv-toggle-on:hover { color: var(--accent-text); }
+  .priv-toggle-label { width: auto; gap: 0.375rem; padding: 0 0.625rem; }
+
+  /* Small labelled tags on list rows ("In portfolio", "Bookmarked"). */
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.25rem; padding: 1px 8px; border-radius: 9999px;
+    font-size: 11px; font-weight: 600; line-height: 18px; white-space: nowrap; border: 1px solid transparent;
+  }
+  .chip-held { background: var(--accent-soft); color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+  .chip-star { background: var(--secondary-soft); color: var(--secondary); border-color: color-mix(in srgb, var(--secondary) 30%, transparent); }
+
+  /* Whole-row links (shared/row-link.ts): the row navigates on click anywhere; its first <a> stays the
+     keyboard/screen-reader link. Rows get a pointer and a muted surface on hover / keyboard focus. */
+  .row-link { cursor: pointer; transition: background-color var(--dur, 160ms) ease; }
+  .row-link:hover, .row-link:focus-within { background: var(--surface-hover); }
+  .row-link a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  /* Rows that are themselves an <a> (tiles, cards). */
+  a.row-card { display: block; color: inherit; text-decoration: none; }
+  a.row-card:hover, a.row-card:focus-visible { background: var(--surface-hover); }
+  a.row-card:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+
+/* One control height everywhere: plain .input, PrimeNG inputs/selects/date pickers and buttons. */
+:root { --control-h: 2.25rem; --control-h-sm: 2rem; }
+.p-select, .p-multiselect, .p-inputtext, .p-datepicker-input { font-size: 0.875rem; }
+.p-inputtext:not(textarea):not(.p-inputtext-sm):not(.p-inputtext-lg) { height: var(--control-h); }
+.p-select:not(.p-select-sm):not(.p-select-lg), .p-multiselect { height: var(--control-h); align-items: center; }
+.p-select-label, .p-multiselect-label { padding-top: 0; padding-bottom: 0; line-height: calc(var(--control-h) - 2px); }
+.p-inputtext.p-inputtext-sm:not(textarea), .p-select.p-select-sm { height: var(--control-h-sm); }
+.p-select.p-select-sm .p-select-label { line-height: calc(var(--control-h-sm) - 2px); }
+.p-button:not(.p-button-sm):not(.p-button-lg):not(.p-button-icon-only):not(.p-button-link) { height: var(--control-h); padding-block: 0; }
+.p-button.p-button-sm:not(.p-button-icon-only) { height: var(--control-h-sm); padding-block: 0; }
+.p-button { font-size: 0.875rem; }
+/* Form dialog: phone = bottom sheet with rounded top corners. */
+.form-dialog .p-dialog-content { padding-top: 0.25rem; }
+@media (max-width: 639px) {
+  .p-dialog-bottom .form-dialog, .p-dialog.form-dialog { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin: 0; }
+  .p-dialog.form-dialog { max-height: 90dvh; }
+}
+/* Form dialog footer: pinned to the bottom of the scrolling body (sticky), status left, Cancel + primary right. */
+.form-dialog .p-dialog-content { padding-bottom: 0; }
+.form-dialog-footer {
+  position: sticky; bottom: 0; z-index: 2; margin: 0 -1.25rem; padding: 0.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  background: var(--surface); border-top: 1px solid var(--border-divider);
+}
+.form-dialog-footer .fd-status:empty { display: none; }
+.form-dialog-footer .fd-status { min-width: 0; flex: 1 1 auto; font-size: 0.875rem; color: var(--text-muted); }
+.form-dialog-footer .fd-actions { margin-left: auto; display: flex; gap: 0.5rem; }
+@media (max-width: 639px) {
+  .form-dialog-footer .fd-status { flex-basis: 100%; }
+  .form-dialog-footer .fd-actions { width: 100%; }
+  .form-dialog-footer .fd-actions > * { flex: 1 1 0; min-width: 0; }
+  .form-dialog-footer .fd-actions .p-button { width: 100%; }
+}
+
+/* Action bar (shared/action-bar.ts): sticky to the viewport bottom while its container is on screen. */
+.action-bar-host { display: block; position: sticky; bottom: -1px; z-index: 15; }
+.action-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; min-height: 3.5rem;
+  padding: 0.625rem var(--ab-px, 1rem) calc(0.625rem + 1px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+  border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s ease;
+}
+.action-bar-host.flush .action-bar {
+  border-width: 1px 0 0; border-radius: 0 0 var(--ab-radius, var(--radius-card)) var(--ab-radius, var(--radius-card)); box-shadow: none;
+}
+.action-bar-host.stuck .action-bar {
+  border-radius: 0; box-shadow: 0 -8px 20px -12px color-mix(in srgb, var(--text) 35%, transparent);
+}
+.action-bar-host:not(.flush).stuck .action-bar { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.ab-status { min-width: 0; flex: 1 1 auto; font-size: 0.875rem; color: var(--text-muted); }
+.ab-status:empty { display: none; }
+.ab-actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+@media (max-width: 639px) {
+  .ab-status { flex-basis: 100%; }
+  .ab-actions { width: 100%; flex-wrap: nowrap; }
+  .ab-actions > * { flex: 1 1 0; min-width: 0; }
+  .ab-actions .p-button, .ab-actions > .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .action-bar { transition: none; } }
+/* Keyboard focus scrolls fields clear of the bar. */
+html:has(.action-bar-host) { scroll-padding-bottom: 5rem; }
+
+/* Tabs (shared/tabs.ts): full-width bar, bottom border, sliding 2px accent underline, fading scroll edges. */
+.tabs-wrap { position: relative; border-bottom: 1px solid var(--border-divider); }
+.tabs-wrap.fade-r .tabs-bar { -webkit-mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent); }
+.tabs-wrap.fade-l .tabs-bar { -webkit-mask-image: linear-gradient(to left, black calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to left, black calc(100% - 2.5rem), transparent); }
+.tabs-wrap.fade-l.fade-r .tabs-bar { -webkit-mask-image: linear-gradient(to right, transparent, black 2.5rem, black calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, transparent, black 2.5rem, black calc(100% - 2.5rem), transparent); }
+.tabs-bar { position: relative; display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+.tabs-bar::-webkit-scrollbar { display: none; }
+.tab {
+  position: relative; display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0;
+  padding: 0.75rem 0.875rem; font-size: 0.875rem; font-weight: 600; color: var(--text-muted);
+  text-decoration: none; border-radius: var(--radius-control) var(--radius-control) 0 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.tab .pi { font-size: 0.875rem; }
+.tab:hover:not(:disabled) { color: var(--text); background: var(--surface-hover); }
+.tab.on { color: var(--accent-text); }
+.tab:disabled { opacity: 0.45; cursor: not-allowed; }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tab-badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.375rem;
+  border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--surface-muted); color: var(--text-muted);
+}
+.tab.on .tab-badge { background: var(--accent-soft); color: var(--accent-text); }
+.tabs-ink {
+  position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent);
+  opacity: 0; pointer-events: none;
+}
+.tabs-ink.ready { opacity: 1; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .tabs-ink.ready, .tab { transition: none; } }
+
+/* Dialogs: never wider/taller than the screen; only the body scrolls; form controls shrink with their grid cell. */
+.p-dialog { max-width: 95vw; max-height: 90dvh; }
+.p-dialog .p-dialog-content { overflow-y: auto; min-width: 0; }
+.p-dialog .p-dialog-content .grid > * { min-width: 0; }
+.field .p-inputtext, .field .p-select, .field .p-datepicker, .field textarea, .field .input { width: 100%; min-width: 0; }
+.p-confirmdialog .p-dialog-content { align-items: flex-start; gap: 0.75rem; }
+.p-confirmdialog .p-confirmdialog-icon { color: var(--loss); font-size: 1.25rem; margin-top: 0.125rem; }

@@ -1,0 +1,52 @@
+# Phase 5 analytics (PROJECT_SCOPE §16). Crons are UTC (IST = UTC + 5:30).
+#  - analytics_nightly: price_adjust -> technicals -> valuation -> scores -> signals (+ signal_change alerts)
+#    -> signal_track, after the 19:00 IST bhavcopy run. Go sends the queued alerts on its next tick.
+#  - fundamentals: weekly yfinance refresh (Saturday morning).
+name: analytics
+
+on:
+  schedule:
+    - cron: "30 14 * * 1-5"  # 20:00 IST Mon–Fri  analytics_nightly
+    - cron: "30 4 * * 6"     # 10:00 IST Saturday fundamentals (then valuation/scores/signals on the new data)
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Space-separated prebelljobs job names (e.g. fundamentals analytics_nightly)"
+        required: true
+
+concurrency:
+  group: analytics-${{ github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RAW_DIR: ${{ github.workspace }}/var/raw
+    defaults:
+      run:
+        working-directory: jobs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - name: Pick jobs for this schedule
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "30 14 * * 1-5") J="analytics_nightly" ;;
+            "30 4 * * 6")    J="fundamentals analytics_nightly" ;;
+            *)               J="${{ github.event.inputs.jobs }}" ;;
+          esac
+          echo "jobs=$J" >> "$GITHUB_OUTPUT"
+      - name: Run jobs (each logs to job_run)
+        run: |
+          rc=0
+          for j in ${{ steps.pick.outputs.jobs }}; do
+            echo "::group::$j"; uv run prebelljobs "$j" || rc=1; echo "::endgroup::"
+          done
+          exit $rc

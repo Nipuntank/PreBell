@@ -1,0 +1,76 @@
+/* Tailwind v4 mapping of the PreBell tokens (translation of the theme's tailwind.config.js).
+   Every utility points at a CSS variable from tokens.css, so switching
+   html[data-theme] recolours the whole app with no extra classes.
+   `inline` makes utilities emit var(--bg) etc. directly. */
+
+@theme inline {
+  /* Surfaces */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+  --color-sidebar: var(--sidebar);
+  --color-selected: var(--selected);
+
+  /* Borders: border-border (cards, boxes), border-divider / divide-divider (rows inside a card),
+     border-control (inputs, selects, secondary buttons) */
+  --color-border: var(--border);
+  --color-divider: var(--border-divider);
+  --color-control: var(--border-control);
+
+  /* Text */
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  /* Brand */
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-selected-text: var(--selected-text);
+  --color-accent-bar: var(--accent-bar);
+  --color-on-accent: var(--on-accent);
+
+  /* Secondary (charts, tags) */
+  --color-secondary: var(--secondary);
+  --color-secondary-soft: var(--secondary-soft);
+
+  /* Market (P&L only) */
+  --color-gain: var(--gain);
+  --color-gain-soft: var(--gain-soft);
+  --color-loss: var(--loss);
+  --color-loss-soft: var(--loss-soft);
+  --color-neutral: var(--neutral);
+
+  /* Status */
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-text: var(--warn-text);
+  --color-warn-border: var(--warn-border);
+  --color-info: var(--info);
+
+  /* Commodities */
+  --color-gold: var(--gold);
+  --color-silver: var(--silver);
+
+  /* Type */
+  --font-sans: var(--font-ui);
+}
+
+/* Radius / shadow read the variables directly (dark sets --shadow-card: none). */
+@utility rounded-card { border-radius: var(--radius-card); }
+@utility rounded-control { border-radius: var(--radius-control); }
+@utility shadow-card { box-shadow: var(--shadow-card); }
+
+/* dark: matches tokens.css — explicit data-theme="dark", or the OS is dark and no
+   data-theme="light" is set. ThemeService always writes the resolved theme. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}

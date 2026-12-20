@@ -1,0 +1,12 @@
+/* PreBell design system entry point. styles.css imports only this file.
+   Order: Tailwind -> tokens (values) -> Tailwind theme mapping -> base -> motion -> icons. */
+@import "tailwindcss";
+@import "./tokens.css" layer(base);
+@import "./tailwind-theme.css";
+@import "./base.css";
+@import "./motion.css";
+
+@import "primeicons/primeicons.css";
+
+/* Scan every template under src/ for utility classes. */
+@source "../../";

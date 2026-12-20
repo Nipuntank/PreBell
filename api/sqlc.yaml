@@ -1,0 +1,27 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    # Supabase migrations are the single source of truth for the schema.
+    # internal/db/schema_stub.sql declares the bits of Supabase's own schemas we reference.
+    schema:
+      - "internal/db/schema_stub.sql"
+      - "../supabase/migrations"
+    queries: "internal/db/queries"
+    gen:
+      go:
+        package: "db"
+        out: "internal/db"
+        sql_package: "pgx/v5"
+        emit_json_tags: true
+        json_tags_case_style: "camel"
+        emit_pointers_for_null_types: true
+        overrides:
+          - db_type: "uuid"
+            go_type: "github.com/google/uuid.UUID"
+          - db_type: "pg_catalog.numeric"
+            go_type: "github.com/shopspring/decimal.Decimal"
+          - db_type: "pg_catalog.numeric"
+            nullable: true
+            go_type:
+              import: "github.com/shopspring/decimal"
+              type: "NullDecimal"

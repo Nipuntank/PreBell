@@ -1,0 +1,18 @@
+Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+ 
+Open Ended Schemes(Children’s Fund - Childrens' Fund)
+ 
+Axis Mutual Fund
+ 
+135762;INF846K01WO1;-;Axis Children's Fund;Direct Plan;Growth Option;31.8815;30-Nov-2026
+135765;INF846K01WP8;-;Axis Children's Fund;Direct Plan;IDCW Option;29.3686;30-Nov-2026
+135759;INF846K01WJ1;-;Axis Children's Fund;Regular Plan;Growth Option;27.7123;30-Nov-2026
+135760;INF846K01WK9;-;Axis Children's Fund;Regular Plan;IDCW Option;25.5668;30-Nov-2026
+135764;INF846K01WR4;-;Axis Children's Fund;Direct Plan;Growth Option;32.4912;30-Nov-2026
+135763;INF846K01WS2;INF846K01WQ6;Axis Children's Fund;Direct Plan;IDCW Option;29.4241;30-Nov-2026
+Close Ended Schemes(Income)
+ 
+Aditya Birla Sun Life Mutual Fund
+ 
+149017;INF209KB12A2;-;Aditya Birla Sun Life Fixed Term Plan - Series TI (1837 days);;;13.5721;09-Jul-2026
+149018;INF209KB13A0;-;Aditya Birla Sun Life Fixed Term Plan - Series TI (1837 days);;;10.0000;09-Jul-2026

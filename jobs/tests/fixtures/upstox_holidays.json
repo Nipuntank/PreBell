@@ -1,0 +1,8 @@
+{"status": "success", "data": [
+  {"date": "2026-01-26", "description": "Republic Day", "holiday_type": "TRADING_HOLIDAY",
+   "closed_exchanges": ["NSE", "NFO", "CDS", "BSE", "BFO", "BCD", "MCX"], "open_exchanges": []},
+  {"date": "2026-11-08", "description": "Diwali Laxmi Pujan (Muhurat Trading)", "holiday_type": "SPECIAL_TIMING",
+   "closed_exchanges": [], "open_exchanges": [{"exchange": "NSE", "start_time": 1794150000000, "end_time": 1794153600000}]},
+  {"date": "2026-02-19", "description": "Chhatrapati Shivaji Maharaj Jayanti", "holiday_type": "SETTLEMENT_HOLIDAY",
+   "closed_exchanges": [], "open_exchanges": []}
+]}

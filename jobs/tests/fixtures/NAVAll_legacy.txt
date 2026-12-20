@@ -1,0 +1,9 @@
+Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Net Asset Value;Date
+ 
+Open Ended Schemes(Equity Scheme - Large Cap Fund)
+ 
+Example Mutual Fund
+ 
+100001;INF000A01AA1;-;Example Bluechip Fund - Direct Plan - Growth;101.2345;30-Nov-2026
+100002;INF000A01AB9;INF000A01AC7;Example Bluechip Fund - Regular Plan - IDCW;12.5;30-Nov-2026
+100003;-;-;Example Bluechip Fund - Regular Plan - Bonus;N.A.;30-Nov-2026

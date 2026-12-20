@@ -1,0 +1,68 @@
+# Phase 1 Python data jobs (PROJECT_SCOPE §16). Crons are UTC (IST = UTC + 5:30).
+# Each schedule maps to a list of `prebelljobs` jobs below; run any job by hand via "Run workflow".
+name: market-data
+
+on:
+  schedule:
+    - cron: "0 7 * * 1-5"    # 12:30 IST  IBJA gold/silver (AM rate)
+    - cron: "0 12 * * 1-5"   # 17:30 IST  IBJA gold/silver (PM rate)
+    - cron: "30 13 * * 1-5"  # 19:00 IST  instrument list, bhavcopy (+ gainers/losers, 52w), FII/DII, indices, backfill
+    - cron: "0 18 * * *"     # 23:30 IST  AMFI NAV
+    - cron: "0 2 * * *"      # 07:30 IST  global cues
+    - cron: "0 3 1 * *"      # 1st of month 08:30 IST  market holidays (NSE list + Upstox)
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Space-separated prebelljobs job names (e.g. bhavcopy fii_dii)"
+        required: true
+
+concurrency:
+  group: market-data-${{ github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+      ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}   # only used to map Angel One tokens in instrument_master
+      RAW_DIR: ${{ github.workspace }}/var/raw
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+    defaults:
+      run:
+        working-directory: jobs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - name: Pick jobs for this schedule
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 7 * * 1-5"|"0 12 * * 1-5") J="ibja_rates" ;;
+            "30 13 * * 1-5") J="instrument_master bhavcopy fii_dii index_history price_backfill" ;;
+            "0 18 * * *")    J="amfi_nav" ;;
+            "0 2 * * *")     J="global_quotes" ;;
+            "0 3 1 * *")     J="market_holidays" ;;
+            *)               J="${{ github.event.inputs.jobs }}" ;;
+          esac
+          echo "jobs=$J" >> "$GITHUB_OUTPUT"
+      - name: Run jobs (each logs to job_run; one failure doesn't stop the rest)
+        run: |
+          rc=0
+          for j in ${{ steps.pick.outputs.jobs }}; do
+            echo "::group::$j"; uv run prebelljobs "$j" || rc=1; echo "::endgroup::"
+          done
+          exit $rc
+      - name: Upload raw files to R2 raw/
+        if: always() && env.R2_BUCKET != ''
+        run: |
+          [ -d "$RAW_DIR" ] && aws s3 sync "$RAW_DIR" "s3://$R2_BUCKET/raw/" \
+            --endpoint-url "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com" || true

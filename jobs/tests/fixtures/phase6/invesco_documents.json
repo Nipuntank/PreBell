@@ -1,0 +1,61 @@
+{
+ "@odata.context": "https://www.invescomutualfund.com/api/default/$metadata#documents",
+ "value": [
+  {
+   "Id": "x",
+   "PublicationDate": "2026-11-09T12:42:00Z",
+   "Title": "Midcap",
+   "Extension": ".xlsx",
+   "ParentId": "cd48d007-eee8-616a-aa28-ff00007d74af",
+   "Url": "https://www.invescomutualfund.com/docs/default-source/completes-monthly-holding/midcap63fcd698-12e8-4f41-b65f-5b103ba1a5b8.xlsx?sfvrsn=57eb10cd_1"
+  },
+  {
+   "Id": "x",
+   "PublicationDate": "2026-11-09T12:28:00Z",
+   "Title": "GOLD ETF",
+   "Extension": ".xlsx",
+   "ParentId": "cd48d007-eee8-616a-aa28-ff00007d74af",
+   "Url": "https://www.invescomutualfund.com/docs/default-source/completes-monthly-holding/gold-etffa6bff2c-5012-466d-b46c-a6afcf97d10c.xlsx?sfvrsn=be910cd_1"
+  },
+  {
+   "Id": "x",
+   "PublicationDate": "2026-11-09T12:52:30Z",
+   "Title": "Pan European",
+   "Extension": ".xlsx",
+   "ParentId": "cd48d007-eee8-616a-aa28-ff00007d74af",
+   "Url": "https://www.invescomutualfund.com/docs/default-source/completes-monthly-holding/pan-european81e39532-cdb2-4f16-88a5-172e7f7b6e18.xlsx?sfvrsn=65ed10cd_1"
+  },
+  {
+   "Id": "x",
+   "PublicationDate": "2026-11-09T12:52:00Z",
+   "Title": "Pan European",
+   "Extension": ".xlsx",
+   "ParentId": "cd48d007-eee8-616a-aa28-ff00007d74af",
+   "Url": "https://www.invescomutualfund.com/docs/default-source/completes-monthly-holding/pan-europeand3544ce2-f6c9-42e3-9a9a-3a3444e88fe8.xlsx?sfvrsn=4eed10cd_1"
+  },
+  {
+   "Id": "x",
+   "PublicationDate": "2026-11-05T05:52:00Z",
+   "Title": "multi-asset-allocation4398fa07eee8616aaa28ff00007d74af",
+   "Extension": ".xlsx",
+   "ParentId": "cd48d007-eee8-616a-aa28-ff00007d74af",
+   "Url": "https://www.invescomutualfund.com/docs/default-source/completes-monthly-holding/multi-asset-allocation4398fa07eee8616aaa28ff00007d74af2140221051.xlsx?sfvrsn=c00411cd_1"
+  },
+  {
+   "Id": "x",
+   "PublicationDate": "2026-11-03T17:49:00Z",
+   "Title": "Sample File 1 - Monthly Holdings",
+   "Extension": ".xlsx",
+   "ParentId": "cd48d007-eee8-616a-aa28-ff00007d74af",
+   "Url": "https://www.invescomutualfund.com/docs/default-source/completes-monthly-holding/sample-file-1---monthly-holdings.xlsx?sfvrsn=ee3711cd_1"
+  },
+  {
+   "Id": "x",
+   "PublicationDate": "2026-11-27T10:00:00Z",
+   "Title": "Invesco India Mid Cap Fund - October 26",
+   "Extension": ".pdf",
+   "ParentId": "cd48d007-eee8-616a-aa28-ff00007d74af",
+   "Url": "https://www.invescomutualfund.com/docs/default-source/presentations-pdf/invesco-india-mid-cap-fund---october-26.pdf?sfvrsn=d1f513cd_1"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+# env / secrets
+.env
+*.env.local
+api/.env
+jobs/.env
+supabase/.temp/
+supabase/signing_keys.json
+
+# local data (R2 stand-ins, uploads, sample statements)
+var/
+samples/private/
+
+# build
+web/dist/
+web/.angular/
+web/node_modules/
+api/bin/
+jobs/.venv/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# tooling / scratch
+.claude/
+**/.angular/
+*.output
+*.log
+web/x/

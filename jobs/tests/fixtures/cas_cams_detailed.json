@@ -1,0 +1,223 @@
+{
+  "statement_period": {
+    "from": "01-Jan-2023",
+    "to": "30-Nov-2026"
+  },
+  "investor_info": {
+    "name": "Ravi Testkumar",
+    "email": "ravi.testkumar@example.com",
+    "address": "12 Fake Street, Testnagar 400001",
+    "mobile": "9999900000"
+  },
+  "cas_type": "DETAILED",
+  "file_type": "CAMS",
+  "parse_warnings": [
+    "Folio 1234567890 / 12 Parag Parikh Flexi Cap: closing unit balance mismatch"
+  ],
+  "folios": [
+    {
+      "folio": "1234567890 / 12",
+      "amc": "PPFAS Mutual Fund",
+      "name": "Ravi Testkumar",
+      "PAN": "ABCDE1234F",
+      "KYC": "OK",
+      "PANKYC": "OK",
+      "schemes": [
+        {
+          "scheme": "Parag Parikh Flexi Cap Fund - Direct Plan Growth",
+          "advisor": "DIRECT",
+          "rta_code": "PP001ZG",
+          "rta": "CAMS",
+          "type": "EQUITY",
+          "isin": "INF879O01027",
+          "amfi": "122639",
+          "nominees": [
+            "Ravi Testkumar"
+          ],
+          "open": "0.000",
+          "close": "19.245",
+          "close_calculated": "19.245",
+          "valuation": {
+            "date": "2026-11-30",
+            "nav": "80.1234",
+            "cost": "750.00",
+            "value": "1541.98"
+          },
+          "transactions": [
+            {
+              "date": "2024-01-10",
+              "description": "Purchase",
+              "amount": "500.00",
+              "units": "12.345",
+              "nav": "40.5",
+              "balance": "12.345",
+              "type": "PURCHASE",
+              "dividend_rate": null,
+              "gift_folio": null
+            },
+            {
+              "date": "2024-01-10",
+              "description": "*** Stamp Duty ***",
+              "amount": "0.03",
+              "units": null,
+              "nav": null,
+              "balance": null,
+              "type": "STAMP_DUTY_TAX",
+              "dividend_rate": null,
+              "gift_folio": null
+            },
+            {
+              "date": "2024-02-10",
+              "description": "SIP Purchase",
+              "amount": "500.00",
+              "units": "11.900",
+              "nav": "42.0",
+              "balance": "24.245",
+              "type": "PURCHASE_SIP",
+              "dividend_rate": null,
+              "gift_folio": null
+            },
+            {
+              "date": "2024-03-15",
+              "description": "IDCW Paid",
+              "amount": "25.00",
+              "units": null,
+              "nav": null,
+              "balance": null,
+              "type": "DIVIDEND_PAYOUT",
+              "dividend_rate": null,
+              "gift_folio": null
+            },
+            {
+              "date": "2024-06-01",
+              "description": "Redemption",
+              "amount": "-250.00",
+              "units": "-5.000",
+              "nav": "50.0",
+              "balance": "19.245",
+              "type": "REDEMPTION",
+              "dividend_rate": null,
+              "gift_folio": null
+            },
+            {
+              "date": "2024-06-01",
+              "description": "*** STT Paid ***",
+              "amount": "0.01",
+              "units": null,
+              "nav": null,
+              "balance": null,
+              "type": "STT_TAX",
+              "dividend_rate": null,
+              "gift_folio": null
+            }
+          ]
+        },
+        {
+          "scheme": "Parag Parikh Liquid Fund - Direct Plan Growth",
+          "advisor": "DIRECT",
+          "rta_code": "PP002",
+          "rta": "CAMS",
+          "type": "DEBT",
+          "isin": "INF879O01100",
+          "amfi": "143269",
+          "nominees": [],
+          "open": "0",
+          "close": "0",
+          "close_calculated": "0",
+          "valuation": {
+            "date": "2026-11-30",
+            "nav": "1300",
+            "cost": null,
+            "value": "0"
+          },
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "folio": "9876543",
+      "amc": "Mirae Asset Mutual Fund",
+      "name": "Ravi Testkumar",
+      "PAN": "ABCDE1234F",
+      "KYC": "OK",
+      "PANKYC": "OK",
+      "schemes": [
+        {
+          "scheme": "Mirae Asset Large Cap Fund - Direct Plan - Growth",
+          "advisor": "DIRECT",
+          "rta_code": "MA001",
+          "rta": "KFINTECH",
+          "type": "EQUITY",
+          "isin": "INF769K01AX2",
+          "amfi": "118834",
+          "nominees": [],
+          "open": "100.000",
+          "close": "110.500",
+          "close_calculated": "110.500",
+          "valuation": {
+            "date": "2026-11-30",
+            "nav": "100.00",
+            "cost": "9000.00",
+            "value": "11050.00"
+          },
+          "transactions": [
+            {
+              "date": "2024-04-05",
+              "description": "SIP Purchase",
+              "amount": "1000.00",
+              "units": "10.500",
+              "nav": "95.2",
+              "balance": "110.500",
+              "type": "PURCHASE_SIP",
+              "dividend_rate": null,
+              "gift_folio": null
+            }
+          ]
+        },
+        {
+          "scheme": "Mirae Asset ELSS Tax Saver Fund - Direct Plan - Growth",
+          "advisor": "DIRECT",
+          "rta_code": "MA002",
+          "rta": "KFINTECH",
+          "type": "EQUITY",
+          "isin": "INF769K01DM9",
+          "amfi": "135781",
+          "nominees": [],
+          "open": "0",
+          "close": "0",
+          "close_calculated": "0",
+          "valuation": {
+            "date": "2026-11-30",
+            "nav": "40.00",
+            "cost": null,
+            "value": "0"
+          },
+          "transactions": [
+            {
+              "date": "2023-01-02",
+              "description": "Purchase",
+              "amount": "500.00",
+              "units": "20.000",
+              "nav": "25.0",
+              "balance": "20.000",
+              "type": "PURCHASE",
+              "dividend_rate": null,
+              "gift_folio": null
+            },
+            {
+              "date": "2026-01-05",
+              "description": "Redemption",
+              "amount": "-800.00",
+              "units": "-20.000",
+              "nav": "40.0",
+              "balance": "0.000",
+              "type": "REDEMPTION",
+              "dividend_rate": null,
+              "gift_folio": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

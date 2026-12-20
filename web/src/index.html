@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PreBell</title>
+  <meta name="description" content="PreBell — know the market before it opens">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <!-- Theme before first paint (no white flash on dark). Same key/logic as core/theme.service.ts. -->
+  <script>
+    (function () {
+      var c = 'system';
+      try { c = localStorage.getItem('prebell.theme') || 'system'; } catch (e) {}
+      var dark = c === 'dark' || (c !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <!-- Plus Jakarta Sans (design system font, 400/600/700; 800 for the wordmark) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#F6EEE4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14100D" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

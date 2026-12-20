@@ -1,0 +1,140 @@
+/* PreBell · Saffron Market · Plus Jakarta Sans
+   Light is the default. Dark applies via [data-theme="dark"],
+   or automatically from the OS setting unless [data-theme="light"] is set. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces: page is a warm tan, cards and the sidebar are white so they stand out */
+  --bg:             #F6EEE4;   /* page */
+  --surface:        #FFFFFF;   /* cards, popovers, dialogs, inputs */
+  --sidebar:        #FFFFFF;   /* app sidebar */
+  --surface-muted:  #F7EEE6;   /* muted fills: table heads, skeletons, tracks */
+  --surface-hover:  #FBF3EA;   /* row / nav / menu-option hover */
+  --selected:       #FFE6D1;   /* active nav item, selected option */
+
+  /* Borders: visible and warm, not hairline-faint */
+  --border:         #E3D2BF;   /* cards and boxes */
+  --border-divider: #EFE2D3;   /* rows and sections inside a card */
+  --border-control: #D9C5B0;   /* inputs, selects, secondary buttons */
+
+  /* Text: all pass WCAG AA (4.5:1) on white and on the page tan */
+  --text:           #1F1410;
+  --text-muted:     #5A463A;
+  --text-faint:     #7C685B;
+
+  /* Brand */
+  --accent:         #D3460F;   /* buttons. Spec #D9480F gives white text 4.30:1; this is the nearest shade at 4.5 */
+  --accent-hover:   #C2410C;
+  --accent-soft:    #FFEFE3;   /* chips, icon tiles (accent-text on it = 4.6:1) */
+  --accent-text:    #C2410C;   /* orange text/links on light surfaces (better contrast) */
+  --selected-text:  #9A3412;   /* text on --selected */
+  --accent-bar:     #EA580C;   /* active nav bar */
+  --on-accent:      #FFFFFF;
+
+  /* Secondary (charts, tags) */
+  --secondary:      #0F766E;
+  --secondary-soft: #DDF1EE;
+
+  /* Market: darker green/red so they read on white and on the tan page */
+  --gain:           #157D3C;   /* spec #15803D is 4.36:1 on the page tan; nearest shade at 4.5 */
+  --gain-soft:      #E3F5E8;   /* background */
+  --loss:           #B91C1C;
+  --loss-soft:      #FDE8E8;   /* background */
+  --neutral:        #5A463A;
+
+  /* Status */
+  --warn-bg:        #FFF3D6;
+  --warn-text:      #7A4B00;
+  --warn-border:    #F2CF7F;
+  --info:           #2563EB;
+
+  /* Commodities */
+  --gold:           #B7791F;
+  --silver:         #7C8794;
+
+  /* Shape and depth */
+  --radius-card:    12px;
+  --radius-control: 8px;
+  --shadow-card:    0 1px 2px rgba(60, 30, 10, 0.06), 0 4px 12px rgba(60, 30, 10, 0.05);
+
+  /* Type */
+  --font-ui:        "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-numbers:   "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg:             #14100D;
+  --surface:        #1D1814;
+  --sidebar:        #1A1511;
+  --surface-muted:  #251D17;
+  --surface-hover:  #26201A;
+  --selected:       #3A2410;
+
+  --border:         #2E2620;
+  --border-divider: #2A231D;
+  --border-control: #3A3028;
+
+  --text:           #F6EEE6;
+  --text-muted:     #C9BAAC;
+  --text-faint:     #9C8B7C;
+
+  --accent:         #F28C38;
+  --accent-hover:   #F5A05A;
+  --accent-soft:    #3A2212;
+  --accent-text:    #F5A05A;
+  --selected-text:  #F8B070;
+  --accent-bar:     #F28C38;
+  --on-accent:      #1A0F05;
+
+  --secondary:      #2DD4BF;
+  --secondary-soft: #0F2E2B;
+
+  --gain:           #4ADE80;
+  --gain-soft:      #12301D;
+  --loss:           #F87171;
+  --loss-soft:      #3A1717;
+  --neutral:        #C9BAAC;
+
+  --warn-bg:        #2E2410;
+  --warn-text:      #F5C96A;
+  --warn-border:    #5A4716;
+  --info:           #60A5FA;
+
+  --gold:           #E0B040;
+  --silver:         #A3ADB8;
+
+  --shadow-card:    none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #14100D; --surface: #1D1814; --sidebar: #1A1511; --surface-muted: #251D17; --surface-hover: #26201A; --selected: #3A2410;
+    --border: #2E2620; --border-divider: #2A231D; --border-control: #3A3028;
+    --text: #F6EEE6; --text-muted: #C9BAAC; --text-faint: #9C8B7C;
+    --accent: #F28C38; --accent-hover: #F5A05A; --accent-soft: #3A2212; --accent-text: #F5A05A; --selected-text: #F8B070; --accent-bar: #F28C38; --on-accent: #1A0F05;
+    --secondary: #2DD4BF; --secondary-soft: #0F2E2B;
+    --gain: #4ADE80; --gain-soft: #12301D; --loss: #F87171; --loss-soft: #3A1717; --neutral: #C9BAAC;
+    --warn-bg: #2E2410; --warn-text: #F5C96A; --warn-border: #5A4716; --info: #60A5FA;
+    --gold: #E0B040; --silver: #A3ADB8; --shadow-card: none;
+  }
+}
+
+/* Base */
+html { background: var(--bg); color: var(--text); font-family: var(--font-ui); }
+body { margin: 0; }
+
+/* Helpers */
+.price { font-family: var(--font-numbers); font-variant-numeric: tabular-nums; }
+.gain  { color: var(--gain); }
+.loss  { color: var(--loss); }
+.pill  { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pill.gain { background: var(--gain-soft); color: var(--gain); }
+.pill.loss { background: var(--loss-soft); color: var(--loss); }
+.card  { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.btn   { background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--radius-control); padding: 8px 14px; font: 600 14px var(--font-ui); cursor: pointer; }
+.btn:hover { background: var(--accent-hover); }
+.btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }

@@ -1,0 +1,38 @@
+[project]
+name = "prebelljobs"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Nipun tank", email = "107953317+Nipuntank@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "casparser>=1.4.1",
+    "httpx>=0.29.0",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "psycopg[binary]>=3.3.9",
+    "pyarrow>=26.0.1",
+    "python-dotenv>=1.2.4",
+    "yfinance>=1.8.0",
+]
+
+[project.scripts]
+prebelljobs = "prebelljobs.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 110
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

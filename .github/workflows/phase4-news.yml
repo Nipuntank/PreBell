@@ -1,0 +1,62 @@
+# Phase 4 Python jobs (PROJECT_SCOPE §16). Crons are UTC (IST = UTC + 5:30).
+# The 15-minute news / filings fetch and the AI impact step run in the Go dispatcher (/cron/tick),
+# not here. Run any job by hand via "Run workflow".
+name: news-impact
+
+on:
+  schedule:
+    - cron: "45 10 * * 1-5"  # 16:15 IST  impact_check (score yesterday's + today's predictions vs NIFTY 50)
+    - cron: "0 1 * * 1-5"    # 06:30 IST  corporate_actions (ex-dates, splits/bonus, dividends, board meetings)
+    - cron: "30 5 * * 6"     # Sat 11:00 IST  shareholding (promoter %, pledge %) — quarterly data, weekly refresh
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "Space-separated prebelljobs job names (e.g. corporate_actions impact_check shareholding)"
+        required: true
+
+concurrency:
+  group: news-impact-${{ github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RAW_DIR: ${{ github.workspace }}/var/raw
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+    defaults:
+      run:
+        working-directory: jobs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - name: Pick jobs for this schedule
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "45 10 * * 1-5") J="impact_check" ;;
+            "0 1 * * 1-5")   J="corporate_actions" ;;
+            "30 5 * * 6")    J="shareholding" ;;
+            *)               J="${{ github.event.inputs.jobs }}" ;;
+          esac
+          echo "jobs=$J" >> "$GITHUB_OUTPUT"
+      - name: Run jobs (each logs to job_run; one failure doesn't stop the rest)
+        run: |
+          rc=0
+          for j in ${{ steps.pick.outputs.jobs }}; do
+            echo "::group::$j"; uv run prebelljobs "$j" || rc=1; echo "::endgroup::"
+          done
+          exit $rc
+      - name: Upload raw files to R2 raw/
+        if: always() && env.R2_BUCKET != ''
+        run: |
+          [ -d "$RAW_DIR" ] && aws s3 sync "$RAW_DIR" "s3://$R2_BUCKET/raw/" \
+            --endpoint-url "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com" || true

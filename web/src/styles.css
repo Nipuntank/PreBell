@@ -1,0 +1,2 @@
+/* All colours, fonts, motion and Tailwind theme live in src/styles/theme/ (see docs/design-system.md). */
+@import "./styles/theme/index.css";
